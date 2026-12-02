@@ -2,9 +2,10 @@
 from datetime import datetime
 
 from sqlalchemy import String, Integer, Boolean, Text, DateTime, func
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
+from app.models.quote import Quote
 
 
 class User(Base):
@@ -54,4 +55,9 @@ class User(Base):
     server_default=func.now(),
     onupdate=func.now(),
     nullable=False
+    )
+
+    quotes: Mapped[list["Quote"]] = relationship(
+    "Quote",
+    back_populates="user"
     )

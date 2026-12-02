@@ -1,5 +1,8 @@
 from app.main import app
+import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy.exc import IntegrityError
+from app.models.user import User
 
 client = TestClient(app)
 
@@ -292,5 +295,48 @@ def test_user_can_only_update_own_profile(client):
 
     assert user1_profile.status_code == 200
     assert user1_profile.json()["name"] == "firstuser1"
-        
 
+
+def test_user_email_unique_constraint(db_session):
+    user1 = User(
+        name="naruto",
+        email="test@example.com",
+        hashed_password="hashed_password_1"
+    )
+
+    user2 = User(
+        name="sasuke",
+        email="test@example.com",
+        hashed_password="hashed_password_2"
+    )
+
+    db_session.add(user1)
+    db_session.commit()
+
+    db_session.add(user2)
+
+    with pytest.raises(IntegrityError):
+        db_session.commit()
+
+    db_session.rollback()
+
+def test_user_name_unique_constraint(db_session):
+        user1 = User(
+            name="naruto",
+            email="naruto@example.com",
+            hashed_password="hashed_password_1"
+        )
+
+        user2 = User(
+            name="naruto",
+            email="sasuke@example.com",
+            hashed_password="hashed_password_2"
+        )
+        db_session.add(user1)
+        db_session.commit()
+
+        db_session.add(user2)
+
+        with pytest.raises(IntegrityError):
+            db_session.commit()
+        db_session.rollback()

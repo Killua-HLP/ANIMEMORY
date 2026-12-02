@@ -5,12 +5,14 @@ from app.database import get_db
 from app.routers.auth import router as authrouter
 from app.routers.user import router as user_router
 from app.routers.anime import router as anime_router
+from app.routers.quote import router as quote_router
 
 app = FastAPI(title=settings.APP_NAME)
 
 app.include_router(authrouter)
 app.include_router(user_router)
 app.include_router(anime_router)
+app.include_router(quote_router)
 
 @app.get("/home")
 async def get_home():
